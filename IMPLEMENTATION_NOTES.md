@@ -19,13 +19,27 @@
     "routing": "React Router DOM v6",
     "http": "Axios"
   },
-  "backend": {
-    "server": "Express.js",
-    "database": "MongoDB with Mongoose",
-    "storage": "localStorage (for demo)"
+  "storage": {
+    "current": "Browser localStorage (NO backend required)",
+    "optional": "Express.js + MongoDB (code included but not running)"
   }
 }
 ```
+
+### ⚠️ Important: Storage Implementation
+
+**Currently Using:** Browser **localStorage** (No database required!)
+- ✅ Works completely in the browser
+- ✅ No MongoDB installation needed
+- ✅ No backend server needed
+- ✅ Data persists in browser
+- ❌ Data is local to your browser only
+- ❌ ~5-10MB storage limit
+
+**Optional Backend:** MongoDB code is included in `server/` folder but **NOT running**
+- You can enable it later if needed
+- Requires MongoDB installation
+- Provides shared storage across users
 
 ## Architecture Overview
 
@@ -66,16 +80,20 @@
 └─────────────────────────────────────────────────────────┘
                           ↓
 ┌─────────────────────────────────────────────────────────┐
-│           Storage (localStorage / MongoDB)              │
-│  ├── Forms Collection                                   │
+│      Storage: Browser localStorage (ACTIVE)            │
+│      Optional: MongoDB (code included, not running)    │
+│  ├── Forms Collection (localStorage key)               │
 │  │   ├── name, description                             │
 │  │   ├── schema (SurveyJS JSON)                        │
 │  │   └── timestamps                                    │
-│  └── Submissions Collection                            │
+│  └── Submissions Collection (localStorage key)         │
 │      ├── formId reference                              │
 │      ├── submitted data                                │
 │      └── timestamp                                     │
 └─────────────────────────────────────────────────────────┘
+
+NOTE: All data is stored in browser localStorage.
+No MongoDB installation or backend server required!
 ```
 
 ## Key Implementation Details
@@ -290,17 +308,39 @@ server/                       # Optional backend
 
 ## Installation & Setup
 
+### Quick Start (No Backend Required)
+
 ```bash
 # Install dependencies
 npm install --legacy-peer-deps
 
-# Start frontend only (uses localStorage)
+# Start application
 npm start
-
-# Start with backend (optional)
-npm run server  # Terminal 1
-npm start       # Terminal 2
 ```
+
+Open http://localhost:3000 - Everything works with localStorage!
+
+### Optional: Enable MongoDB Backend (Advanced)
+
+Only do this if you need shared storage across users:
+
+```bash
+# 1. Install MongoDB
+brew install mongodb-community  # macOS
+# OR download from https://www.mongodb.com/try/download/community
+
+# 2. Start MongoDB
+brew services start mongodb-community  # macOS
+# OR: mongod
+
+# 3. Update src/services/api.ts to use backend API instead of localStorage
+
+# 4. Start backend and frontend
+npm run server  # Terminal 1 (port 5001)
+npm start       # Terminal 2 (port 3000)
+```
+
+**Note:** Backend is completely optional. The app works perfectly with localStorage!
 
 ## Dependencies
 
@@ -347,8 +387,10 @@ npm start       # Terminal 2
 ✅ **Logic/Conditions** - Advanced form logic
 ✅ **Responsive** - Works on all devices
 ✅ **Extensible** - Easy to add features
-✅ **No Backend Required** - localStorage works for demos
-✅ **Backend Ready** - Can easily switch to MongoDB
+✅ **No Backend Required** - Works 100% in browser with localStorage
+✅ **No Database Required** - No MongoDB installation needed
+✅ **No Setup Complexity** - npm install & npm start, that's it!
+✅ **Backend Ready** - Optional Express + MongoDB code included if needed later
 
 ## Future Enhancements
 
