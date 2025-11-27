@@ -1,61 +1,61 @@
-import React, { useState } from 'react';
-import { FormDesigner } from '@react-form-builder/designer';
-import { useNavigate } from 'react-router-dom';
-import api, { FormSchema } from '../services/api';
-import 'rsuite/dist/rsuite.min.css';
-import '@react-form-builder/designer/dist/lib/style.css';
-import './FormBuilder.css';
+import React, { useState } from "react";
+import { FormBuilder } from "@react-form-builder/designer";
+import { builderViewWithCss } from "@react-form-builder/components-rsuite";
+import { useNavigate } from "react-router-dom";
+import api, { FormSchema } from "../services/api";
+import "rsuite/dist/rsuite.min.css";
+import "./FormBuilder.css";
 
 interface FormEngineBuilderProps {
   existingForm?: FormSchema;
 }
 
-const FormEngineBuilder: React.FC<FormEngineBuilderProps> = ({ existingForm }) => {
+const FormEngineBuilder: React.FC<FormEngineBuilderProps> = ({
+  existingForm,
+}) => {
   const navigate = useNavigate();
-  const [formName, setFormName] = useState(existingForm?.name || '');
-  const [formDescription, setFormDescription] = useState(existingForm?.description || '');
+  const [formName, setFormName] = useState(existingForm?.name || "");
+  const [formDescription, setFormDescription] = useState(
+    existingForm?.description || "",
+  );
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState('');
-  const [formSchema, setFormSchema] = useState(existingForm?.schema || {});
-
-  const handleSchemaChange = (schema: any) => {
-    setFormSchema(schema);
-  };
+  const [message, setMessage] = useState("");
+  const [formSchema] = useState(existingForm?.schema || {});
 
   const handleSave = async () => {
     if (!formName.trim()) {
-      setMessage('Please enter a form name');
+      setMessage("Please enter a form name");
       return;
     }
 
     if (!formSchema || Object.keys(formSchema).length === 0) {
-      setMessage('Please add at least one component to the form');
+      setMessage("Please add at least one component to the form");
       return;
     }
 
     setIsSaving(true);
-    setMessage('');
+    setMessage("");
 
     try {
       const formData: FormSchema = {
         name: formName,
         description: formDescription,
-        schema: formSchema
+        schema: formSchema,
       };
 
       if (existingForm?._id) {
         await api.updateForm(existingForm._id, formData);
-        setMessage('Form updated successfully!');
+        setMessage("Form updated successfully!");
       } else {
         await api.createForm(formData);
-        setMessage('Form saved successfully!');
+        setMessage("Form saved successfully!");
       }
 
       setTimeout(() => {
-        navigate('/');
+        navigate("/");
       }, 1500);
     } catch (error: any) {
-      setMessage('Error saving form: ' + error.message);
+      setMessage("Error saving form: " + error.message);
     } finally {
       setIsSaving(false);
     }
@@ -64,8 +64,12 @@ const FormEngineBuilder: React.FC<FormEngineBuilderProps> = ({ existingForm }) =
   return (
     <div className="form-builder-container">
       <div className="form-builder-header">
-        <h1>{existingForm ? 'Edit Form (FormEngine)' : 'Create New Form (FormEngine)'}</h1>
-        <button onClick={() => navigate('/')} className="btn-secondary">
+        <h1>
+          {existingForm
+            ? "Edit Form (FormEngine)"
+            : "Create New Form (FormEngine)"}
+        </h1>
+        <button onClick={() => navigate("/")} className="btn-secondary">
           Back to List
         </button>
       </div>
@@ -96,18 +100,27 @@ const FormEngineBuilder: React.FC<FormEngineBuilderProps> = ({ existingForm }) =
         </div>
       </div>
 
-      <div className="survey-creator-wrapper" style={{ minHeight: '600px' }}>
-        <FormDesigner
-          defaultValue={formSchema}
-          onChange={handleSchemaChange}
-        />
+      <div className="survey-creator-wrapper" style={{ minHeight: "600px" }}>
+        <FormBuilder view={builderViewWithCss} />
       </div>
 
       <div className="form-actions">
-        <button onClick={handleSave} disabled={isSaving} className="btn-primary">
-          {isSaving ? 'Saving...' : existingForm ? 'Update Form' : 'Save Form'}
+        <button
+          onClick={handleSave}
+          disabled={isSaving}
+          className="btn-primary"
+        >
+          {isSaving ? "Saving..." : existingForm ? "Update Form" : "Save Form"}
         </button>
-        {message && <div className={'message ' + (message.includes('Error') ? 'error' : 'success')}>{message}</div>}
+        {message && (
+          <div
+            className={
+              "message " + (message.includes("Error") ? "error" : "success")
+            }
+          >
+            {message}
+          </div>
+        )}
       </div>
     </div>
   );
